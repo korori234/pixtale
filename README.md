@@ -2,7 +2,7 @@
     <img src="https://img.022335.xyz/logo.png" width="64px" />
     <h1 align="center">Pixtale</h1>
     <p></p>
-    <p align="center">一个自托管云相册应用</p>
+    <strong align="center">基于 Cloudflare 瀑布流相册应用</strong>
     <p>
         <a href="https://022335.xyz">在线演示</a> · <a href="https://pixtale.aslost.com">部署文档</a> ·
         <a href="README_EN.md">English</a> | 简体中文

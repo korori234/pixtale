@@ -2,7 +2,7 @@
     <img src="https://img.022335.xyz/logo.png" width="64px" />
     <h1 align="center">Pixtale</h1>
     <p></p>
-    <p align="center">A self-hosted cloud photo gallery</p>
+    <strong align="center">A Cloudflare-powered masonry photo gallery app</strong>
     <p>
         <a href="https://022335.xyz">Live Demo</a> · <a href="https://pixtale.aslost.com/en">Deployment Guide</a> ·
         English | <a href="README.md">简体中文</a>
