@@ -6,6 +6,7 @@
     <img alt="Cloudflare online" src="https://img.shields.io/badge/Cloudflare-online-F38020?labelColor=black&logo=cloudflare&logoColor=white&style=flat-square">
     <img alt="Docker" src="https://img.shields.io/badge/docker-ready-2496ED?labelColor=black&logo=docker&logoColor=white&style=flat-square">
     <img alt="AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-blue?labelColor=black&style=flat-square">
+    <p></p>
     <p>
         <a href="https://022335.xyz">在线演示</a> · <a href="https://pixtale.aslost.com">部署文档</a> ·
         <a href="README_EN.md">English</a> | 简体中文
