@@ -712,16 +712,24 @@ const photoService = {
       await storage.delete(keys, fileStorage.storageId);
     }
 
-    await orm.delete(albumPhotoTab)
-      .where(inArray(albumPhotoTab.photoId, photoIds));
+    // 将相册关联、文件记录和照片一起删除，任一语句失败时整批回滚。
+    const albumFilter = inArray(albumPhotoTab.photoId, photoIds);
+    const fileFilter = inArray(fileTab.photoId, photoIds);
+    const photoFilter = and(eq(photoTab.userId, userId), inArray(photoTab.photoId, photoIds));
 
-    await fileService.deleteByPhotoIds(photoIds);
-
-    await orm.delete(photoTab)
-      .where(and(
-        eq(photoTab.userId, userId),
-        inArray(photoTab.photoId, photoIds)
-      ));
+    if (isEdgeRuntime()) {
+      await writeOrm.batch([
+        writeOrm.delete(albumPhotoTab).where(albumFilter),
+        writeOrm.delete(fileTab).where(fileFilter),
+        writeOrm.delete(photoTab).where(photoFilter),
+      ]);
+    } else {
+      orm.transaction((tx) => {
+        tx.delete(albumPhotoTab).where(albumFilter).run();
+        tx.delete(fileTab).where(fileFilter).run();
+        tx.delete(photoTab).where(photoFilter).run();
+      });
+    }
   },
 
   // 按用户 id 或存储 id 分批删除关联照片，并按系统设置决定是否删除远端文件。
