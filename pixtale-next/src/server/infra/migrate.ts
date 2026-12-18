@@ -67,6 +67,8 @@ const createTableSqlList = [
         ON photo (status, recycle_time)`,
   `CREATE INDEX IF NOT EXISTS idx_photo_user_checksum_name_id
         ON photo (user_id, checksum, name, photo_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_photo_user_name_size_id
+        ON photo (user_id, name, size, photo_id)`,
   `CREATE INDEX IF NOT EXISTS idx_photo_storage_photo
         ON photo (storage_id, photo_id)`,
 
