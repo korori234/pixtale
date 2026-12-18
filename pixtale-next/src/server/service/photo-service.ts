@@ -529,7 +529,9 @@ const photoService = {
       ? { photoId, exif, latitude, longitude, altitude }
       : null;
 
-    // 三张表使用同一批次或事务写入。
+    const albumPhotoRow = albumId ? { id: createId(), photoId, albumId } : null;
+
+    // 照片、文件、Exif 和相册关联一起提交，避免新照片短暂出现在默认相册。
     let photo: Photo;
     let files: PhotoFile[];
 
@@ -537,9 +539,12 @@ const photoService = {
 
       const insertPhoto = writeOrm.insert(photoTab).values(photoRow).returning();
       const insertFiles = writeOrm.insert(fileTab).values(fileRows).returning();
-      const [[savedPhoto], savedFiles] = exifRow
-        ? await writeOrm.batch([insertPhoto, insertFiles, writeOrm.insert(exifTab).values(exifRow)])
-        : await writeOrm.batch([insertPhoto, insertFiles]);
+      const [[savedPhoto], savedFiles] = await writeOrm.batch([
+        insertPhoto,
+        insertFiles,
+        ...(exifRow ? [writeOrm.insert(exifTab).values(exifRow)] : []),
+        ...(albumPhotoRow ? [writeOrm.insert(albumPhotoTab).values(albumPhotoRow)] : []),
+      ]);
 
       photo = savedPhoto;
       files = savedFiles;
@@ -554,19 +559,16 @@ const photoService = {
           tx.insert(exifTab).values(exifRow).run();
         }
 
+        if (albumPhotoRow) {
+          tx.insert(albumPhotoTab).values(albumPhotoRow).run();
+        }
+
         return [savedPhoto, savedFiles];
       });
     }
 
     if (direct) {
       await storageService.deleteTmp([key, preview, thumbnail], userId);
-    }
-
-    if (albumId) {
-      await albumService.addPhoto({
-        albumIds: [albumId],
-        photoIds: [photo.photoId]
-      }, userId);
     }
 
     const domain = formatHttpUrl(fileStorage.domain);
