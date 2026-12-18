@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { and, asc, count, desc, eq, getTableColumns, gte, inArray, isNotNull, like, lt, lte, not, notExists, or, sql, sum } from 'drizzle-orm';
+import { and, asc, count, desc, eq, getTableColumns, gte, inArray, isNotNull, like, lt, lte, not, notExists, or, sql } from 'drizzle-orm';
 import { createId } from '@/server/lib/id';
 import { type Photo, photoTab } from '@/server/entity/photo';
 import { albumPhotoTab } from '@/server/entity/album-photo';
@@ -82,15 +82,6 @@ const photoService = {
       .groupBy(photoTab.typeDesc)
       .orderBy(desc(total), asc(photoTab.typeDesc))
       .limit(6);
-  },
-
-  // 统计全部照片原文件大小，不按照片状态过滤。
-  async getAllSize(): Promise<number> {
-    const [result] = await orm
-      .select({ total: sum(photoTab.size) })
-      .from(photoTab);
-
-    return Number(result.total ?? 0);
   },
 
   // 查询当前用户全部照片的 id、文件名和大小，供同步检查使用。

@@ -1,10 +1,19 @@
-import { inArray } from 'drizzle-orm';
+import { inArray, sum } from 'drizzle-orm';
 import { type File, fileTab } from '@/server/entity/file';
 import { orm } from '@/server/infra/db';
 
 // 这个模块处理照片文件记录的查询与删除。
 
 const fileService = {
+
+  // 汇总全部原文件、高清图和缩略图的存储用量。
+  async getAllSize(): Promise<number> {
+    const [result] = await orm
+      .select({ total: sum(fileTab.size) })
+      .from(fileTab);
+
+    return Number(result.total ?? 0);
+  },
 
   // 按多个照片 id 查询文件记录，按 photoId 分组。
   async listByPhotoIds(photoIds: string[]): Promise<Map<string, File[]>> {

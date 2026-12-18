@@ -1,6 +1,6 @@
 import { stat } from 'node:fs/promises';
 import path from 'node:path';
-import { and, count, desc, eq, inArray, lt, sum } from 'drizzle-orm';
+import { and, countDistinct, desc, eq, inArray, lt, sum } from 'drizzle-orm';
 import { createId } from '@/server/lib/id';
 import { fileTab } from '@/server/entity/file';
 import { photoTab } from '@/server/entity/photo';
@@ -46,15 +46,16 @@ function filterVisibleStorage<T extends { type: number }>(list: T[]): T[] {
 
 const storageService = {
 
-  // 按存储统计全部照片原图大小，返回用量最高的六个存储用于分析页汇总。
+  // 按存储汇总关联文件大小，返回用量最高的六个存储用于概览页汇总。
   async getTopStorageUsage(): Promise<StorageUsageVo[]> {
-    const totalSize = sum(photoTab.size);
+    const totalSize = sum(fileTab.size);
     const usageList = await orm
       .select({
         storageId: photoTab.storageId,
         size: totalSize,
       })
       .from(photoTab)
+      .innerJoin(fileTab, eq(photoTab.photoId, fileTab.photoId))
       .groupBy(photoTab.storageId)
       .orderBy(desc(totalSize))
       .limit(6);
@@ -130,10 +131,11 @@ const storageService = {
     const photoStatList = await orm
       .select({
         storageId: photoTab.storageId,
-        photoTotal: count(photoTab.photoId),
-        usedCapacity: sum(photoTab.size)
+        photoTotal: countDistinct(photoTab.photoId),
+        usedCapacity: sum(fileTab.size)
       })
       .from(photoTab)
+      .leftJoin(fileTab, eq(photoTab.photoId, fileTab.photoId))
       .where(inArray(photoTab.storageId, storageIds))
       .groupBy(photoTab.storageId);
 
