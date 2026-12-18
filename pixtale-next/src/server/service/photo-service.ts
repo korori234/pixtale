@@ -681,7 +681,7 @@ const photoService = {
       throw new BizError('photo.selectRequired');
     }
 
-    const fileStorageList = await storageService.list();
+    const fileStorageList = await storageService.getStorageList();
 
     const photos = await orm
       .select()
@@ -698,7 +698,7 @@ const photoService = {
 
     const fileMap = await fileService.listByPhotoIds(photoIds);
 
-    for (const fileStorage of fileStorageList.list) {
+    for (const fileStorage of fileStorageList) {
       const keys = photos
         .filter((photo) => photo.storageId === fileStorage.storageId)
         .flatMap((photo) => (fileMap.get(photo.photoId) ?? []).map((item) => item.key));
@@ -726,7 +726,7 @@ const photoService = {
 
     const setting = await settingService.get();
     const syncDelete = setting.syncDelete === SettingSyncDeleteEnum.ENABLE;
-    const fileStorageList = syncDelete ? await storageService.list() : null;
+    const fileStorageList = syncDelete ? await storageService.getStorageList() : null;
 
     while (true) {
       const whereList = [];
@@ -754,7 +754,7 @@ const photoService = {
       const fileMap = await fileService.listByPhotoIds(photoIds);
 
       if (fileStorageList) {
-        for (const fileStorage of fileStorageList.list) {
+        for (const fileStorage of fileStorageList) {
           const keys = photos
             .filter((photo) => photo.storageId === fileStorage.storageId)
             .flatMap((photo) => (fileMap.get(photo.photoId) ?? []).map((item) => item.key));
@@ -806,7 +806,7 @@ const photoService = {
 
   // 按传入值循环清理回收站照片文件和数据库记录。
   async clearDeletedPhotos(params: { userId?: string, recycleTime: string, syncDelete: boolean }): Promise<void> {
-    const fileStorageList = params.syncDelete ? await storageService.list() : null;
+    const fileStorageList = params.syncDelete ? await storageService.getStorageList() : null;
 
     while (true) {
       const whereList = [
@@ -833,7 +833,7 @@ const photoService = {
       const fileMap = await fileService.listByPhotoIds(photoIds);
 
       if (fileStorageList) {
-        for (const fileStorage of fileStorageList.list) {
+        for (const fileStorage of fileStorageList) {
 
           const keys = photos
             .filter((photo) => photo.storageId === fileStorage.storageId)

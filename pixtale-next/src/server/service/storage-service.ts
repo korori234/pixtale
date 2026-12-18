@@ -1,6 +1,6 @@
 import { stat } from 'node:fs/promises';
 import path from 'node:path';
-import { and, countDistinct, desc, eq, inArray, lt, sum } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, lt, sum } from 'drizzle-orm';
 import { createId } from '@/server/lib/id';
 import { fileTab } from '@/server/entity/file';
 import { photoTab } from '@/server/entity/photo';
@@ -20,6 +20,7 @@ import { cache } from '@/server/infra/cache';
 import { orm } from '@/server/infra/db';
 import { buildContentDisposition } from '@/server/lib/file';
 import { buildPreviewKey, buildThumbnailKey } from '@/server/lib/photo-path';
+import { fileService } from '@/server/service/file-service';
 import { photoService } from '@/server/service/photo-service';
 import { settingService } from '@/server/service/setting-service';
 import { resolveStorageStrategy } from '@/server/storage/storage-registry';
@@ -131,11 +132,10 @@ const storageService = {
     const photoStatList = await orm
       .select({
         storageId: photoTab.storageId,
-        photoTotal: countDistinct(photoTab.photoId),
-        usedCapacity: sum(fileTab.size)
+        photoTotal: count(),
+        usedCapacity: fileService.sumPhotoFileSizes()
       })
       .from(photoTab)
-      .leftJoin(fileTab, eq(photoTab.photoId, fileTab.photoId))
       .where(inArray(photoTab.storageId, storageIds))
       .groupBy(photoTab.storageId);
 
