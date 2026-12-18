@@ -36,7 +36,7 @@ import { processPhotoImages } from '@/server/lib/photo-process';
 import { parseUploadedExif, readPhotoExif, type UploadedExifMeta } from '@/server/lib/photo-exif';
 import { type Exif, exifTab } from '@/server/entity/exif';
 import { exifService } from '@/server/service/exif-service';
-import { buildPhotoKey, buildPreviewKey, buildThumbnailKey } from '@/server/lib/photo-path';
+import { buildPhotoKey, buildPreviewKey, buildThumbnailKey, isValidPhotoFileName } from '@/server/lib/photo-path';
 import { type File as PhotoFile, fileTab } from '@/server/entity/file';
 import { fileService } from '@/server/service/file-service';
 import { FileTypeEnum } from '@/server/enums/file-enum';
@@ -316,12 +316,16 @@ const photoService = {
   },
 
   // 根据原文件名生成存储 key，若 key 已存在则在扩展名前追加时间戳。
-  async resolvePhotoKey(userId: string, name: string) {
+  async resolvePhotoKey(userId: string, name: string): Promise<string> {
 
     const trimmedName = name.trim();
 
     if (!trimmedName) {
       throw new BizError('photo.fileNameRequired');
+    }
+
+    if (!isValidPhotoFileName(trimmedName)) {
+      throw new BizError('photo.uploadInvalid');
     }
 
     let key = buildPhotoKey(userId, trimmedName);
@@ -574,10 +578,10 @@ const photoService = {
   },
 
   // 校验直传键属于当前用户，且高清图、缩略图路径与照片 id 一致。
-  assertDirectUpload(userId: string, direct: NonNullable<PhotoUpload['direct']>) {
-    const prefix = `photos/${userId}/`;
+  assertDirectUpload(userId: string, direct: NonNullable<PhotoUpload['direct']>): void {
+    const prefix = buildPhotoKey(userId, '');
 
-    if (!direct.photoId || !direct.key.startsWith(prefix) || direct.key.includes('..')) {
+    if (!direct.photoId || !direct.key.startsWith(prefix) || !isValidPhotoFileName(direct.key.slice(prefix.length))) {
       throw new BizError('photo.uploadInvalid');
     }
 
