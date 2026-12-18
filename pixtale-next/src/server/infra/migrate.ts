@@ -65,6 +65,8 @@ const createTableSqlList = [
   `DROP INDEX IF EXISTS idx_photo_user_status_taken_time`,
   `CREATE INDEX IF NOT EXISTS idx_photo_status_recycle_time
         ON photo (status, recycle_time)`,
+  `CREATE INDEX IF NOT EXISTS idx_photo_user_checksum_name_id
+        ON photo (user_id, checksum, name, photo_id)`,
   `CREATE INDEX IF NOT EXISTS idx_photo_storage_photo
         ON photo (storage_id, photo_id)`,
 
