@@ -133,6 +133,10 @@ const photoService = {
       whereList.push(eq(photoTab.favorite, params.favorite));
     }
 
+    if (params.videoOnly) {
+      whereList.push(like(photoTab.type, 'video/%'));
+    }
+
     if (params.startTakenTime) {
       whereList.push(gte(photoTab.takenTime, params.startTakenTime));
     }
@@ -275,6 +279,10 @@ const photoService = {
 
     if (params.favorite) {
       whereList.push(eq(photoTab.favorite, params.favorite));
+    }
+
+    if (params.videoOnly) {
+      whereList.push(like(photoTab.type, 'video/%'));
     }
 
     const tzModifier = params.tzOffset >= 0 ? `+${params.tzOffset} minutes` : `${params.tzOffset} minutes`;
