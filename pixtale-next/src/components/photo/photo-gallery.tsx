@@ -194,7 +194,7 @@ export function PhotoGallery({ initialPhotos, view = "photos" }: PhotoGalleryPro
             <div className="fixed right-0 top-0 flex h-12 items-center gap-1 px-3">
               {!isFavorites && <PhotoSearch videoOnly={videoOnly} onSearch={searchPhotos} />}
               <PhotoDateDrawer favorite={favoriteFilter} videoOnly={videoOnly} onRangeChange={changePhotoTime} />
-              {!isFavorites && (
+              {view === "photos" && (
                 <Button
                   type="button"
                   size="icon"
