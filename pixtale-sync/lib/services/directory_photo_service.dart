@@ -191,8 +191,6 @@ String mediaMimeType(String filePath) {
       return 'video/mp4';
     case '.mov':
       return 'video/quicktime';
-    case '.mkv':
-      return 'video/x-matroska';
     default:
       return 'application/octet-stream';
   }

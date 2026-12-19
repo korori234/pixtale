@@ -21,7 +21,7 @@ const allowedImageExtensions = {
 };
 
 /// 允许上传的视频扩展名。
-const allowedVideoExtensions = {'.mp4', '.mov', '.mkv'};
+const allowedVideoExtensions = {'.mp4', '.mov'};
 
 /// 文件头识别结果里允许上传的图片 MIME。
 const _allowedImageMimeTypes = {
@@ -34,11 +34,7 @@ const _allowedImageMimeTypes = {
 };
 
 /// 文件头识别结果里允许上传的视频 MIME。
-const _allowedVideoMimeTypes = {
-  'video/mp4',
-  'video/quicktime',
-  'video/x-matroska',
-};
+const _allowedVideoMimeTypes = {'video/mp4', 'video/quicktime'};
 
 /// MP4 和 MOV 的 ftyp 品牌。3GP、M4V 等其他品牌不在其中。
 const _videoBrands = {
@@ -90,8 +86,6 @@ bool isAllowedMediaHeader(List<int> bytes) {
   final mimeType = lookupMimeType('header', headerBytes: bytes);
   if (_allowedImageMimeTypes.contains(mimeType)) return true;
   if (_allowedVideoMimeTypes.contains(mimeType)) return true;
-  // MKV 的 EBML 头会被识别成 audio/weba。
-  if (mimeType == 'audio/weba') return true;
   return _isMp4OrMov(bytes);
 }
 
